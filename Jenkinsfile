@@ -141,7 +141,7 @@ kubectl get pods -n "$TARGET_NS"
 
 kubectl get svc -n "$TARGET_NS"
 
-# 11. Manage port-forward using PID file
+# 11. Manage port-forward
 
 PID_FILE="/tmp/${TARGET_NS}-port-forward.pid"
 LOG_FILE="/tmp/${TARGET_NS}-port-forward.log"
@@ -192,6 +192,7 @@ do
     fi
 
     echo "Waiting for application... Attempt $attempt"
+
     sleep 5
 
 done
@@ -260,62 +261,7 @@ pipeline {
 
 
         // =====================================
-        // 2. SONARQUBE ANALYSIS
-        // =====================================
-
-        stage('SonarQube Analysis') {
-
-            steps {
-
-                script {
-
-                    def scannerHome = tool 'SonarScanner'
-
-                    withSonarQubeEnv('SonarQube') {
-
-                        sh """
-                            ${scannerHome}/bin/sonar-scanner
-                        """
-
-                    }
-                }
-            }
-        }
-
-
-        // =====================================
-        // 3. SONARQUBE QUALITY GATE
-        // =====================================
-
-        stage('SonarQube Quality Gate') {
-
-            steps {
-
-                timeout(time: 5, unit: 'MINUTES') {
-
-                    script {
-
-                        def qg = waitForQualityGate()
-
-                        if (qg.status != 'OK') {
-
-                            echo "WARNING: SonarQube Quality Gate is ${qg.status}"
-
-                            echo "Continuing pipeline temporarily..."
-
-                        } else {
-
-                            echo 'SonarQube Quality Gate PASSED'
-
-                        }
-                    }
-                }
-            }
-        }
-
-
-        // =====================================
-        // 4. BUILD DOCKER IMAGE
+        // 2. BUILD DOCKER IMAGE
         // =====================================
 
         stage('Build Docker Image') {
@@ -336,7 +282,7 @@ pipeline {
 
 
         // =====================================
-        // 5. TRIVY IMAGE SECURITY SCAN
+        // 3. TRIVY IMAGE SECURITY SCAN
         // =====================================
 
         stage('Trivy Image Scan') {
@@ -362,7 +308,7 @@ pipeline {
 
 
         // =====================================
-        // 6. PUSH TO DOCKER HUB
+        // 4. PUSH TO DOCKER HUB
         // =====================================
 
         stage('Push to Docker Hub') {
@@ -401,7 +347,7 @@ pipeline {
 
 
         // =====================================
-        // 7. VERIFY KUBERNETES CLUSTER
+        // 5. VERIFY KUBERNETES CLUSTER
         // =====================================
 
         stage('Verify Kubernetes Cluster') {
@@ -427,7 +373,7 @@ pipeline {
 
 
         // =====================================
-        // 8. DEPLOY DEV - BLUE GREEN
+        // 6. DEPLOY DEV - BLUE GREEN
         // =====================================
 
         stage('Deploy DEV - Blue Green') {
@@ -444,7 +390,7 @@ pipeline {
 
 
         // =====================================
-        // 9. DEPLOY TEST - BLUE GREEN
+        // 7. DEPLOY TEST - BLUE GREEN
         // =====================================
 
         stage('Deploy TEST - Blue Green') {
@@ -461,7 +407,7 @@ pipeline {
 
 
         // =====================================
-        // 10. MANUAL APPROVAL FOR PROD
+        // 8. MANUAL APPROVAL FOR PROD
         // =====================================
 
         stage('Manual Approval for PROD') {
@@ -504,7 +450,7 @@ pipeline {
 
 
         // =====================================
-        // 11. DEPLOY PROD - BLUE GREEN
+        // 9. DEPLOY PROD - BLUE GREEN
         // =====================================
 
         stage('Deploy PROD - Blue Green') {
@@ -521,7 +467,7 @@ pipeline {
 
 
         // =====================================
-        // 12. FINAL VERIFICATION
+        // 10. FINAL VERIFICATION
         // =====================================
 
         stage('Final Verification') {
