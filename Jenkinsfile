@@ -153,7 +153,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'devaghanekar/employee-management'
+        DOCKER_IMAGE = 'vrundakoli05/employee-management'
         IMAGE_TAG = "${BUILD_NUMBER}"
         DOCKER_CRED_ID = 'docker-hub-credentials'
         APP_NAME = 'employee-app'
@@ -166,7 +166,7 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 git branch: 'master',
-                    url: 'https://github.com/devaghanekar23/Employee-management.git'
+                    url: 'https://github.com/vrundakoli2003/Employee-management.git'
             }
         }
 
